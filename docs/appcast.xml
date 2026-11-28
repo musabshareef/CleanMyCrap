@@ -7,6 +7,15 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Version 1.3</title>
+      <pubDate>Sat, 28 Nov 2026 11:04:13 GMT</pubDate>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>1.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Screen recordings that refused to flush now go to the Trash. macOS protects some of them from other apps, so Clean My Crap asks Finder to do it (you&#x27;ll be asked once), and Put Back still works.</li><li>When something doesn&#x27;t flush, the report now says why</li></ul>]]></description>
+      <enclosure url="https://github.com/musabshareef/CleanMyCrap/releases/download/v1.3/Clean-My-Crap-1.3.dmg" type="application/octet-stream" sparkle:edSignature="FORxCkF7Lj3fNH/aSLL8B+UTxWeuN9NUeaSSBMoqztIJTDM69Ei4UdaGCuu9lNAD4gamEetbW+8ptCrXsB8kAw==" length="4899343"/>
+    </item>
+    <item>
       <title>Version 1.2</title>
       <pubDate>Wed, 18 Nov 2026 10:39:48 GMT</pubDate>
       <sparkle:version>3</sparkle:version>
