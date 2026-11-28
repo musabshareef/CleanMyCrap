@@ -147,7 +147,7 @@ struct FlushSheet: View {
                         }
                         .padding(.top, 6)
                     } label: {
-                        Label("\(report.failures.count) things didn't fully flush", systemImage: "exclamationmark.triangle.fill")
+                        Label(report.failures.count == 1 ? "1 thing didn't fully flush" : "\(report.failures.count) things didn't fully flush", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                     }
                 }

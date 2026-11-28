@@ -35,8 +35,8 @@ codesign $FLAGS --preserve-metadata=entitlements "$SP/XPCServices/Downloader.xpc
 codesign $FLAGS "$SP/Autoupdate"
 codesign $FLAGS "$SP/Updater.app"
 codesign $FLAGS "$APP/Contents/Frameworks/Sparkle.framework"
-codesign $FLAGS --identifier com.cleanmycrap.crap "$APP/Contents/Helpers/crap"
-codesign $FLAGS "$APP"
+codesign $FLAGS --entitlements Resources/CleanMyCrap.entitlements --identifier com.cleanmycrap.crap "$APP/Contents/Helpers/crap"
+codesign $FLAGS --entitlements Resources/CleanMyCrap.entitlements "$APP"
 echo "Built $APP"
 [[ ${1:-} == --open ]] && open "$APP"
 exit 0

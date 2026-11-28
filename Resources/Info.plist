@@ -41,6 +41,8 @@
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Some files, like screen recordings on an iCloud Desktop, can only be moved to the Trash by Finder. Clean My Crap asks Finder to do it, so you can still Put Back.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
