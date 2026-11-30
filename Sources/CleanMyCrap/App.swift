@@ -21,6 +21,7 @@ struct CleanMyCrapApp: App {
                 CheckForUpdatesButton()
             }
             CommandGroup(after: .appSettings) {
+                Button("Permissions…") { model.showOnboarding = true }
                 Button("Install Command Line Tool…") { Task { await CommandLineTool.install() } }
             }
             CommandGroup(replacing: .help) {
@@ -30,6 +31,7 @@ struct CleanMyCrapApp: App {
             CommandGroup(after: .sidebar) {
                 Button("Crap") { model.section = .crap }.keyboardShortcut("1")
                 Button("Apps") { model.section = .apps }.keyboardShortcut("2")
+                Button("Map") { model.section = .map }.keyboardShortcut("3")
                 Divider()
             }
             CommandMenu("Crap") {
@@ -71,6 +73,7 @@ struct RootView: View {
             switch model.section {
             case .crap: ResultsView()
             case .apps: AppsView()
+            case .map: SpaceView()
             }
         }
         .toolbar {
@@ -80,11 +83,14 @@ struct RootView: View {
                         .help("Find and flush caches, junk and clutter (⌘1)")
                     Text("Apps").tag(AppModel.Section.apps)
                         .help("Uninstall apps along with everything they left behind (⌘2)")
+                    Text("Map").tag(AppModel.Section.map)
+                        .help("The Crap Map: where did it all go? (⌘3)")
                 }
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
         }
+        .sheet(isPresented: $model.showOnboarding) { OnboardingView() }
         .dropDestination(for: URL.self) { urls, _ in
             model.evict(urls)
         } isTargeted: { model.dropTargeted = $0 }

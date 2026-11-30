@@ -5,14 +5,17 @@ import CrapCore
 @Observable
 final class AppModel {
     enum Phase: Equatable { case welcome, scanning, results, cleaning }
-    enum Section: String, Hashable { case crap, apps }
+    enum Section: String, Hashable { case crap, apps, map }
 
     /// One model for the whole app, so the Dock icon can hand over dropped apps.
     static let shared = AppModel()
 
     var section: Section = .crap
     let apps = AppsModel()
+    let space = SpaceModel()
     var dropTargeted = false
+    /// The permissions sheet: on first launch, and from Clean My Crap → Permissions….
+    var showOnboarding = OnboardingView.shouldShow
 
     var phase: Phase = .welcome
     var disk = DiskInfo.current()
@@ -54,6 +57,9 @@ final class AppModel {
     // MARK: Scan
 
     func scan() async {
+        // Keep App Nap from throttling the scan when the window isn't in front.
+        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Looking for crap")
+        defer { ProcessInfo.processInfo.endActivity(activity) }
         phase = .scanning
         categories = []
         finishedRules = []
@@ -67,20 +73,37 @@ final class AppModel {
             for rule in Rules.all {
                 group.addTask { (rule, await rule.scan()) }
             }
+            var everythingElse: [Found] = []
+            var bigStuff: (Rule, [Found])?
             for await (rule, items) in group {
-                let category = CleanupCategory(rule: rule, found: items)
-                withAnimation(.snappy) {
-                    finishedRules.insert(rule.id)
-                    foundSoFar += category.totalSize
+                // The Big Stuff waits for the rest, so it can skip whatever they already found.
+                if rule.id == BigStuff.ruleID {
+                    bigStuff = (rule, items)
+                } else {
+                    everythingElse += items
+                    add(rule, items)
                 }
-                // Show up in the sidebar as soon as they're found.
-                if !category.items.isEmpty && category.totalSize >= rule.minTotal {
-                    let at = categories.firstIndex { ($0.risk, -$0.totalSize) > (category.risk, -category.totalSize) }
-                    withAnimation(.snappy) { categories.insert(category, at: at ?? categories.endIndex) }
+                if group.isEmpty, let (rule, items) = bigStuff {
+                    add(rule, BigStuff.dedupe(items, against: everythingElse))
+                    bigStuff = nil
                 }
             }
+            if let (rule, items) = bigStuff { add(rule, BigStuff.dedupe(items, against: everythingElse)) }
         }
         phase = .results
+    }
+
+    private func add(_ rule: Rule, _ items: [Found]) {
+        let category = CleanupCategory(rule: rule, found: items)
+        withAnimation(.snappy) {
+            finishedRules.insert(rule.id)
+            foundSoFar += category.totalSize
+        }
+        // Show up in the sidebar as soon as they're found.
+        if !category.items.isEmpty && category.totalSize >= rule.minTotal {
+            let at = categories.firstIndex { ($0.risk, -$0.totalSize) > (category.risk, -category.totalSize) }
+            withAnimation(.snappy) { categories.insert(category, at: at ?? categories.endIndex) }
+        }
     }
 
     // MARK: Flush
@@ -88,6 +111,8 @@ final class AppModel {
     func flush() async {
         let work = categories.flatMap { c in c.items.filter(\.isSelected).map { (category: c, item: $0) } }
         guard !work.isEmpty else { return }
+        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Flushing crap")
+        defer { ProcessInfo.processInfo.endActivity(activity) }
         let before = DiskInfo.current().free
         phase = .cleaning
         cleanProgress = 0

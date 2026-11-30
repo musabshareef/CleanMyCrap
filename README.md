@@ -12,6 +12,8 @@ A free Mac cleaner with a sense of humor. It sorts what it finds by risk (Defini
 - **Evict an App:** drop an app on the window (or the Dock icon) and it goes to the Trash along with everything it scattered around your Mac
 - **Apps You Forgot You Had:** apps you haven't opened in six months
 - **Ghosts of Apps Past:** leftovers of apps you already deleted
+- **The Big Stuff:** huge files, and big ones nobody has touched in a year, anywhere in your home folder
+- **The Crap Map:** "Where did it all go?" A map of everything on your disk, where big boxes are big crap. Dive into any folder and toss what you don't need
 - **`crap`:** the same engine on the command line, with `--json` for scripts and AI agents
 
 ## Command line
@@ -22,6 +24,7 @@ Install it from **Clean My Crap → Install Command Line Tool…**, then run `cr
 crap scan --items          # every item, with an ID
 crap flush --safe          # dry run; add --yes to do it
 crap evict Blender --yes   # app + leftovers → Trash
+crap map ~ --depth 2       # where did it all go?
 ```
 
 Nothing is removed without `--yes`, and High Risk items also need `--include-high-risk`.

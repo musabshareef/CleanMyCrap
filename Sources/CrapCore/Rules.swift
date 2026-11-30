@@ -182,6 +182,11 @@ public enum Rules {
                 (".codex/log", "Codex logs"),
             ]) { .trash($0) }
         },
+        Rule(id: "big-stuff", name: "The Big Stuff", icon: "scalemass.fill", risk: .high,
+             explanation: "Huge files, and big ones nobody has touched in a year, anywhere in your home folder. Could be a movie you forgot about. Could be your wedding video.",
+             note: "These go to the Trash. Look before you flush.") {
+            await BigStuff.scan()
+        },
         Rule(id: "backups", name: "iPhone & iPad Backups", icon: "externaldrive.badge.timemachine", risk: .high,
              explanation: "Local device backups made by Finder. Might be the only copy of something.") {
             await FS.sizedChildren(of: FS.url("Library/Application Support/MobileSync/Backup")) { .trash($0) }

@@ -34,6 +34,9 @@ COMMANDS
       --keep-app                   Only the leftovers, leave the app
       --quit                       Quit the app first if it's running
       --yes                        Actually do it
+  map [<path>]                   The Crap Map: where did it all go? The biggest things on the disk, or in a folder
+      --depth <n>                  How many levels to show (default 1)
+      --top <n>                    How many things per level (default 15)
 
 GLOBAL OPTIONS
   --json                         Machine-readable output (for scripts and agents)
@@ -56,7 +59,7 @@ struct Args {
     var flags: Set<String> = []
     var options: [String: String] = [:]
 
-    static let valued: Set<String> = ["risk", "category", "sort"]
+    static let valued: Set<String> = ["risk", "category", "sort", "depth", "top"]
 
     init(_ argv: [String]) {
         var rest = argv[...]
@@ -441,6 +444,65 @@ func evict(_ a: Args) async throws {
     if !outcome.failures.isEmpty { throw Failure(message: "", code: 1) }
 }
 
+// MARK: - Space
+
+func space(_ a: Args) async throws {
+    guard let depth = Int(a.options["depth"] ?? "1"), depth >= 1,
+          let top = Int(a.options["top"] ?? "15"), top >= 1 else {
+        throw Failure(message: "--depth and --top take a number, 1 or more", code: 2)
+    }
+    let progress = SpaceProgress()
+    let ticker = Task {
+        while !Task.isCancelled {
+            Out.progress("Rummaging through \(progress.files.formatted()) things… \(progress.folder)")
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+    }
+    let root: SpaceNode
+    if let path = a.positional.first {
+        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL
+        guard FS.isRealDir(url) else { throw Failure(message: "\(path) isn't a folder", code: 2) }
+        root = await SpaceScanner.scan(url, progress: progress)
+    } else {
+        root = await SpaceScanner.scanDisk(progress: progress).root
+    }
+    ticker.cancel()
+    Out.clearProgress()
+
+    func kind(_ n: SpaceNode) -> String {
+        switch n.kind {
+        case .folder: "folder"
+        case .file: "file"
+        case .package: n.isApp ? "app" : "package"
+        case .smallStuff: "small-stuff"
+        case .mystery: "mystery"
+        }
+    }
+    func json(_ n: SpaceNode, _ level: Int) -> [String: Any] {
+        var d: [String: Any] = ["name": n.name, "kind": kind(n), "size": n.size]
+        if let url = n.url { d["path"] = url.path }
+        if case .smallStuff(let count) = n.kind { d["count"] = count }
+        if level < depth, !n.children.isEmpty { d["children"] = n.children.prefix(top).map { json($0, level + 1) } }
+        return d
+    }
+    if a.json { Out.json(json(root, 0)); return }
+
+    print("\(root.url.map { FS.pretty($0) } ?? root.name)  \(root.size.bytes)")
+    func show(_ n: SpaceNode, _ level: Int) {
+        for c in n.children.prefix(top) {
+            let indent = String(repeating: "  ", count: level)
+            let share = n.size > 0 ? Double(c.size) / Double(n.size) : 0
+            let bar = String(repeating: "█", count: max(1, Int((share * 20).rounded())))
+            print("\(indent)  \(Out.lpad(c.size.bytes, 10))  \(Out.pad(bar, 21))\(c.name)\(c.kind == .folder ? "/" : "")")
+            if level + 1 < depth { show(c, level + 1) }
+        }
+        if n.children.count > top {
+            print("\(String(repeating: "  ", count: level))  …and \(n.children.count - top) more")
+        }
+    }
+    show(root, 0)
+}
+
 // MARK: - Main
 
 @main
@@ -461,6 +523,7 @@ struct Crap {
             case "apps": try await apps(a)
             case "leftovers": try await leftovers(a)
             case "evict": try await evict(a)
+            case "map", "space": try await space(a)
             default: throw Failure(message: "Unknown command '\(a.command!)'. See crap --help.", code: 2)
             }
         } catch let f as Failure {

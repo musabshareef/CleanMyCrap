@@ -29,20 +29,27 @@ public enum Scanner {
     public static func scan(_ rules: [Rule] = Rules.all,
                             progress: (@Sendable (_ done: Int, _ total: Int) -> Void)? = nil) async -> [ScannedCategory] {
         Docker.reset()
-        var out: [ScannedCategory] = []
+        var results: [(Rule, [Found])] = []
         await withTaskGroup(of: (Rule, [Found]).self) { group in
             for rule in rules { group.addTask { (rule, await rule.scan()) } }
             var done = 0
-            for await (rule, found) in group {
+            for await result in group {
                 done += 1
                 progress?(done, rules.count)
+                results.append(result)
+            }
+        }
+        // The Big Stuff only keeps what no other category already claimed.
+        let others = results.filter { $0.0.id != BigStuff.ruleID }.flatMap(\.1)
+        var out: [ScannedCategory] = []
+        for (rule, all) in results {
+                let found = rule.id == BigStuff.ruleID ? BigStuff.dedupe(all, against: others) : all
                 let items = found
                     .sorted { $0.size > $1.size }
                     .map { ScannedItem(id: itemID(rule: rule.id, found: $0), name: $0.name, detail: $0.detail,
                                        size: $0.size, removal: $0.removal) }
                 let category = ScannedCategory(rule: rule, items: items)
                 if !items.isEmpty && category.total >= rule.minTotal { out.append(category) }
-            }
         }
         return out.sorted { ($0.rule.risk, -$0.total) < ($1.rule.risk, -$1.total) }
     }
