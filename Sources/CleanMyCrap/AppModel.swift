@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import CrapCore
 
 @MainActor
@@ -91,6 +92,20 @@ final class AppModel {
             if let (rule, items) = bigStuff { add(rule, BigStuff.dedupe(items, against: everythingElse)) }
         }
         phase = .results
+        updateWidgets()
+    }
+
+    /// Leaves the widgets a note about what's still lying around, and pokes them to read it.
+    private func updateWidgets() {
+        var snapshot = WidgetSnapshot()
+        snapshot.sniffed = .now
+        snapshot.totals = Risk.allCases.map { total(for: $0) }
+        snapshot.piles = categories.sorted { $0.totalSize > $1.totalSize }.prefix(WidgetSnapshot.maxPiles)
+            .map { .init(id: $0.id, name: $0.name, icon: $0.icon, risk: $0.risk, size: $0.totalSize) }
+        Task.detached(priority: .utility) {
+            snapshot.save()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     private func add(_ rule: Rule, _ items: [Found]) {
@@ -146,6 +161,7 @@ final class AppModel {
         categories.removeAll { $0.items.isEmpty }
         phase = .results
         showReport = true
+        updateWidgets()
     }
 
     /// Apps dragged onto the window or the Dock icon: off to the Apps side.
@@ -159,4 +175,17 @@ final class AppModel {
         return true
     }
 
+    /// A click on a widget: cleanmycrap://crap shows the results, cleanmycrap://sniff also starts a sniff.
+    func open(_ link: URL) {
+        guard link.scheme == "cleanmycrap" else { return }
+        if link.host() == "sniff" { sniffFromOutside() } else { section = .crap }
+    }
+
+    /// A sniff asked for from outside the window: a widget, or the Sniff button in Control Center.
+    /// Does nothing if one is already running, or a flush is.
+    func sniffFromOutside() {
+        section = .crap
+        guard phase == .welcome || phase == .results else { return }
+        Task { await scan() }
+    }
 }

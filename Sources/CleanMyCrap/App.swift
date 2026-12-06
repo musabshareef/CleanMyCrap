@@ -55,9 +55,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
     }
 
-    /// Apps dropped on the Dock icon.
+    /// Apps dropped on the Dock icon, and clicks on a widget.
     func application(_ application: NSApplication, open urls: [URL]) {
-        MainActor.assumeIsolated { _ = AppModel.shared.evict(urls) }
+        MainActor.assumeIsolated {
+            if let link = urls.first(where: { $0.scheme == "cleanmycrap" }) { AppModel.shared.open(link) }
+            else { _ = AppModel.shared.evict(urls) }
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

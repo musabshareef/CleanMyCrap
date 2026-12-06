@@ -107,6 +107,8 @@ public struct DiskInfo: Equatable {
     public var total: Int64
     public var free: Int64
 
+    public init(total: Int64, free: Int64) { self.total = total; self.free = free }
+
     public var used: Int64 { max(total - free, 0) }
     public var usedFraction: Double { total > 0 ? Double(used) / Double(total) : 0 }
 

@@ -33,6 +33,17 @@
 	<string>Clean My Crap</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.cleanmycrap.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>cleanmycrap</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>1.4</string>
 	<key>CFBundleVersion</key>

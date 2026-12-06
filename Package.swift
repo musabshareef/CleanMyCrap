@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .executable(name: "CleanMyCrap", targets: ["CleanMyCrap"]),
         .executable(name: "crap", targets: ["crap"]),
+        .executable(name: "CrapWidgets", targets: ["CrapWidgets"]),
     ],
     dependencies: [
         // In-app updates. Free and open source; the standard updater for Mac apps outside the App Store.
@@ -26,6 +27,15 @@ let package = Package(
             swiftSettings: [.swiftLanguageMode(.v5)],
             // Sparkle.framework is embedded in Contents/Frameworks of the app bundle.
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+        ),
+        // The widgets. build-app.sh wraps this in Contents/PlugIns/CrapWidgets.appex.
+        .executableTarget(
+            name: "CrapWidgets",
+            dependencies: ["CrapCore"],
+            path: "Sources/CrapWidgets",
+            swiftSettings: [.swiftLanguageMode(.v5)],
+            // App extensions start in NSExtensionMain, not main.
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain"])]
         ),
         .executableTarget(
             name: "crap",

@@ -14,6 +14,7 @@ A free Mac cleaner with a sense of humor. It sorts what it finds by risk (Defini
 - **Ghosts of Apps Past:** leftovers of apps you already deleted
 - **The Big Stuff:** huge files, and big ones nobody has touched in a year, anywhere in your home folder
 - **The Crap Map:** "Where did it all go?" A map of everything on your disk, where big boxes are big crap. Dive into any folder and toss what you don't need
+- **Widgets:** the Crap-o-Meter (how full your Mac is), The Crap Report (what the last sniff found, by risk) and Biggest Offenders (the piles taking up the most room) for your desktop or Notification Center, plus a Sniff button for Control Center and the menu bar
 - **`crap`:** the same engine on the command line, with `--json` for scripts and AI agents
 
 ## Command line
@@ -37,8 +38,11 @@ Nothing is removed without `--yes`, and High Risk items also need `--include-hig
 
 ```bash
 ./scripts/build-app.sh --open    # build/Clean My Crap.app (ad-hoc signed)
+./scripts/build-app.sh --install --open   # Developer ID signed, replaces the copy in /Applications
 swift run crap scan              # the CLI, straight from source
 ```
+
+The widgets work from either build. The Sniff button in Control Center only works from `--install`: macOS looks its action up by bundle ID, so it needs a properly signed copy in `/Applications`.
 
 ## Releasing
 
