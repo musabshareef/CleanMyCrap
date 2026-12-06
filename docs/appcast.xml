@@ -7,6 +7,15 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Version 1.5</title>
+      <pubDate>Sun, 06 Dec 2026 05:54:50 GMT</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>1.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Widgets. The Crap-o-Meter shows how full your Mac is, The Crap Report sorts what the last sniff found by risk, and Biggest Offenders names and shames the piles taking up the most room. Right-click the desktop → Edit Widgets</li><li>A Sniff button for Control Center and the menu bar: one click and the sniffing starts</li><li>Widgets update themselves after every sniff and flush</li></ul>]]></description>
+      <enclosure url="https://github.com/musabshareef/CleanMyCrap/releases/download/v1.5/Clean-My-Crap-1.5.dmg" type="application/octet-stream" sparkle:edSignature="qLJlgnZrXAVf1uW5rx7xwfOrSxVixxGaZ3HVt3RaCKLzSCCXvMvs9NuxMRN921aSiM69xxTOL/O+2lAsj0RFBw==" length="6170291"/>
+    </item>
+    <item>
       <title>Version 1.4</title>
       <pubDate>Mon, 30 Nov 2026 09:51:36 GMT</pubDate>
       <sparkle:version>5</sparkle:version>
